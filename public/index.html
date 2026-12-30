@@ -109,10 +109,11 @@
         return;
       }
       window.speechSynthesis.cancel();
+      const rates = [0.7, 0.65, 0.6, 0.55, 0.5];
       for (let i = 0; i < 5; i++) {
         const utterance = new SpeechSynthesisUtterance(currentEnglish);
         utterance.lang = "en-US";
-        utterance.rate = 0.7;
+        utterance.rate = rates[i];
         window.speechSynthesis.speak(utterance);
       }
     }
