@@ -3,120 +3,417 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>中翻英複誦五遍</title>
+  <title>中翻英複誦五遍（可調語速）</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 520px;
-      margin: 40px auto;
-      padding: 20px;
+      max-width: 560px;
+      margin: 24px auto;
+      padding: 16px;
       background-color: #f4f6f9;
-      color: #333;
+      color: #1f2937;
     }
     .card {
       background: #fff;
-      padding: 24px;
+      padding: 20px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
-    h2 { margin-top: 0; font-size: 1.4rem; }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 20px 0 8px;
+      color: #374151;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     input[type="text"] {
       width: 100%;
       padding: 10px 12px;
       font-size: 16px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
       box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+    .rate-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
       margin-bottom: 12px;
     }
+    .rate-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .rate-presets {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-btn {
+      padding: 5px 10px;
+      font-size: 13px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border-radius: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #2563eb;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     button {
-      padding: 10px 16px;
+      padding: 10px 14px;
       font-size: 15px;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      margin-right: 8px;
     }
-    #translateBtn { background-color: #2563eb; color: #fff; }
-    #translateBtn:hover { background-color: #1d4ed8; }
-    #speakBtn { background-color: #10b981; color: #fff; display: none; }
-    #speakBtn:hover { background-color: #059669; }
-    #status { margin-top: 12px; font-size: 14px; color: #666; }
-    ol { margin-top: 16px; padding-left: 20px; line-height: 1.8; font-size: 17px; }
+    #translateBtn { background: #2563eb; color: #fff; }
+    #speakBtn { background: #059669; color: #fff; display: none; }
+    #stopBtn { background: #dc2626; color: #fff; display: none; }
+    #addBtn { background: #4f46e5; color: #fff; width: 100%; }
+    #resetBtn {
+      background: none;
+      color: #6b7280;
+      font-size: 13px;
+      padding: 4px 6px;
+      text-decoration: underline;
+    }
+    .add-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 12px;
+      border-radius: 10px;
+    }
+    .quick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quick-item {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .quick-btn {
+      flex: 1;
+      text-align: left;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      line-height: 1.4;
+      padding: 10px 12px;
+    }
+    .quick-btn small {
+      display: block;
+      color: #475569;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .del-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 0 12px;
+      font-size: 14px;
+    }
+    #status {
+      margin-top: 14px;
+      font-size: 14px;
+      color: #374151;
+      font-weight: 600;
+    }
+    ol {
+      margin: 8px 0 0;
+      padding-left: 22px;
+      line-height: 1.8;
+      font-size: 17px;
+    }
+    .empty-tip {
+      color: #9ca3af;
+      font-size: 14px;
+      text-align: center;
+      padding: 12px 0;
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <h2>中翻英複誦五遍</h2>
-    <input type="text" id="zhInput" placeholder="請輸入一句中文，例如：今天天氣真好">
-    <div>
-      <button id="translateBtn" onclick="translateAndRepeat()">翻譯並複誦</button>
-      <button id="speakBtn" onclick="speakFiveTimes()">語音朗讀五遍</button>
+
+    <h3>自由輸入</h3>
+    <input type="text" id="zhInput" placeholder="輸入中文句子，例如：今天天氣真好">
+
+    <div class="rate-box">
+      <div class="rate-header">
+        <span>朗讀語速</span>
+        <strong id="rateValue">0.75x</strong>
+      </div>
+      <input type="range" id="rateSlider" min="0.5" max="1.2" step="0.05" value="0.75" oninput="updateRate(this.value)">
+      <div class="rate-presets">
+        <button type="button" class="preset-btn" onclick="updateRate(0.6)">很慢 (0.6x)</button>
+        <button type="button" class="preset-btn" onclick="updateRate(0.75)">慢速 (0.75x)</button>
+        <button type="button" class="preset-btn" onclick="updateRate(1.0)">正常 (1.0x)</button>
+      </div>
     </div>
+
+    <div class="btn-row">
+      <button id="translateBtn" onclick="translateAndRepeat()">翻譯並複誦</button>
+      <button id="speakBtn" onclick="speakFiveTimes()">再唸五遍</button>
+      <button id="stopBtn" onclick="stopSpeaking()">停止朗讀</button>
+    </div>
+
     <div id="status"></div>
     <ol id="resultList"></ol>
+
+    <h3>
+      常用句（點一下複誦＋朗讀五遍）
+      <button id="resetBtn" onclick="resetPhrases()">恢復預設</button>
+    </h3>
+    <div class="quick-list" id="quickList"></div>
+
+    <h3>新增自訂常用句</h3>
+    <div class="add-box">
+      <input type="text" id="newZh" placeholder="中文句子，例如：請問有素食嗎？">
+      <input type="text" id="newEn" placeholder="英文句子，例如：Do you have vegetarian options?">
+      <button id="addBtn" onclick="addPhrase()">＋ 加入並儲存到瀏覽器</button>
+    </div>
   </div>
 
   <script>
+    const STORAGE_KEY = "travel_repeat_phrases_v2";
+    const RATE_KEY = "travel_repeat_rate_v1";
+
+    const defaultPhrases = [
+      { zh: "請問有英文菜單嗎？", en: "Do you have an English menu?" },
+      { zh: "請給我帳單。", en: "Check, please. / Could I have the bill, please?" },
+      { zh: "這個可以試穿嗎？", en: "Can I try this on?" },
+      { zh: "有小一點／大一點的尺寸嗎？", en: "Do you have this in a smaller / larger size?" },
+      { zh: "請問最近的捷運站／地鐵站怎麼走？", en: "Excuse me, how do I get to the nearest subway station?" },
+      { zh: "這班車有到（地點）嗎？", en: "Does this bus / train go to (place)?" },
+      { zh: "請問可以幫我叫計程車嗎？", en: "Could you please call a taxi for me?" },
+      { zh: "請問 Wi-Fi 密碼是多少？", en: "What is the Wi-Fi password, please?" },
+      { zh: "請問可以寄放行李嗎？", en: "Could I leave my luggage here?" },
+      { zh: "不好意思，請問可以幫我們拍張照嗎？", en: "Excuse me, could you take a photo for us?" }
+    ];
+
+    let phrases = loadPhrases();
+    let currentRate = loadRate();
     let currentEnglish = "";
 
-    document.getElementById("zhInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") translateAndRepeat();
-    });
+    function loadRate() {
+      const saved = parseFloat(localStorage.getItem(RATE_KEY));
+      if (!Number.isNaN(saved) && saved >= 0.5 && saved <= 1.2) {
+        return saved;
+      }
+      return 0.75;
+    }
 
-    async function translateAndRepeat() {
-      const zhText = document.getElementById("zhInput").value.trim();
-      const statusEl = document.getElementById("status");
-      const resultList = document.getElementById("resultList");
-      const speakBtn = document.getElementById("speakBtn");
+    function updateRate(val) {
+      currentRate = Math.min(1.2, Math.max(0.5, parseFloat(val)));
+      document.getElementById("rateSlider").value = currentRate;
+      document.getElementById("rateValue").textContent = `${currentRate.toFixed(2)}x`;
+      try {
+        localStorage.setItem(RATE_KEY, String(currentRate));
+      } catch (e) {}
+    }
 
-      if (!zhText) {
-        statusEl.textContent = "請先輸入中文句子！";
+    function loadPhrases() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...defaultPhrases];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [...defaultPhrases];
+        return parsed.filter(
+          (item) => item && typeof item.zh === "string" && typeof item.en === "string"
+        );
+      } catch (err) {
+        return [...defaultPhrases];
+      }
+    }
+
+    function savePhrases() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(phrases));
+        return true;
+      } catch (err) {
+        alert("無法寫入 localStorage（可能處於無痕模式或儲存空間不足）。");
+        return false;
+      }
+    }
+
+    function renderPhrases() {
+      const listEl = document.getElementById("quickList");
+      listEl.innerHTML = "";
+
+      if (phrases.length === 0) {
+        listEl.innerHTML = '<div class="empty-tip">目前沒有常用句，請在下方新增或點「恢復預設」。</div>';
         return;
       }
 
-      statusEl.textContent = "翻譯中...";
-      resultList.innerHTML = "";
-      speakBtn.style.display = "none";
+      phrases.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "quick-item";
+
+        const btn = document.createElement("button");
+        btn.className = "quick-btn";
+
+        const zhSpan = document.createElement("span");
+        zhSpan.textContent = item.zh;
+
+        const enSmall = document.createElement("small");
+        enSmall.textContent = item.en;
+
+        btn.appendChild(zhSpan);
+        btn.appendChild(enSmall);
+        btn.onclick = () => {
+          document.getElementById("zhInput").value = item.zh;
+          showFiveTimes(item.en, "已選取常用句，正在朗讀五遍：");
+          speakFiveTimes();
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.textContent = "刪除";
+        delBtn.onclick = () => deletePhrase(idx);
+
+        row.appendChild(btn);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    function addPhrase() {
+      const zhInput = document.getElementById("newZh");
+      const enInput = document.getElementById("newEn");
+      const zh = zhInput.value.trim();
+      const en = enInput.value.trim();
+
+      if (!zh || !en) {
+        alert("請同時輸入中文與英文句子！");
+        return;
+      }
+
+      phrases.push({ zh, en });
+      if (savePhrases()) {
+        renderPhrases();
+        zhInput.value = "";
+        enInput.value = "";
+        document.getElementById("status").textContent = `已儲存新常用句：「${zh}」`;
+      }
+    }
+
+    function deletePhrase(idx) {
+      const target = phrases[idx];
+      if (!target) return;
+      if (!confirm(`確定要刪除「${target.zh}」嗎？`)) return;
+
+      phrases.splice(idx, 1);
+      if (savePhrases()) {
+        renderPhrases();
+        document.getElementById("status").textContent = `已刪除常用句：「${target.zh}」`;
+      }
+    }
+
+    function resetPhrases() {
+      if (!confirm("確定要恢復成預設十句嗎？自訂的常用句會被覆蓋。")) return;
+
+      phrases = [...defaultPhrases];
+      if (savePhrases()) {
+        renderPhrases();
+        document.getElementById("status").textContent = "已恢復預設十句常用句。";
+      }
+    }
+
+    function showFiveTimes(enText, message) {
+      currentEnglish = enText;
+      document.getElementById("status").textContent = message;
+      const list = document.getElementById("resultList");
+      list.innerHTML = "";
+
+      for (let i = 0; i < 5; i++) {
+        const li = document.createElement("li");
+        li.textContent = enText;
+        list.appendChild(li);
+      }
+
+      document.getElementById("speakBtn").style.display = "inline-block";
+      document.getElementById("stopBtn").style.display = "inline-block";
+    }
+
+    async function translateAndRepeat() {
+      const zhText = document.getElementById("zhInput").value.trim();
+      if (!zhText) {
+        document.getElementById("status").textContent = "請先輸入中文句子！";
+        return;
+      }
+
+      document.getElementById("status").textContent = "翻譯中...";
+      document.getElementById("resultList").innerHTML = "";
 
       try {
         const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(zhText)}&langpair=zh-TW|en`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const data = await response.json();
-        if (data.responseStatus !== 200 || !data.responseData.translatedText) {
-          throw new Error(data.responseDetails || "翻譯失敗");
-        }
+        const res = await fetch(url);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText || "";
 
-        currentEnglish = data.responseData.translatedText;
-        statusEl.textContent = "翻譯完成：";
-
-        for (let i = 0; i < 5; i++) {
-          const li = document.createElement("li");
-          li.textContent = currentEnglish;
-          resultList.appendChild(li);
-        }
-
-        speakBtn.style.display = "inline-block";
-      } catch (error) {
-        statusEl.textContent = "翻譯失敗，請檢查網路連線或稍後再試。";
+        if (!translated) throw new Error("空白翻譯結果");
+        showFiveTimes(translated, "翻譯完成，正在朗讀五遍：");
+        speakFiveTimes();
+      } catch (err) {
+        document.getElementById("status").textContent = "翻譯失敗，請確認網路連線。";
       }
     }
 
     function speakFiveTimes() {
       if (!currentEnglish || !("speechSynthesis" in window)) {
-        alert("您的瀏覽器不支援語音朗讀功能。");
+        alert("此瀏覽器不支援語音朗讀。");
         return;
       }
+
       window.speechSynthesis.cancel();
-      const rates = [0.7, 0.65, 0.6, 0.55, 0.5];
-      for (let i = 0; i < 5; i++) {
+      window.speechSynthesis.resume();
+
+      const statusEl = document.getElementById("status");
+      for (let i = 1; i <= 5; i++) {
         const utterance = new SpeechSynthesisUtterance(currentEnglish);
         utterance.lang = "en-US";
-        utterance.rate = rates[i];
+        utterance.rate = currentRate;
+        utterance.onstart = () => {
+          statusEl.textContent = `朗讀中（${currentRate.toFixed(2)}x，第 ${i} / 5 遍）...`;
+        };
+        if (i === 5) {
+          utterance.onend = () => {
+            statusEl.textContent = "已完成五遍朗讀！";
+          };
+        }
         window.speechSynthesis.speak(utterance);
       }
     }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        document.getElementById("status").textContent = "已停止朗讀。";
+      }
+    }
+
+    updateRate(currentRate);
+    renderPhrases();
   </script>
 </body>
 </html>
