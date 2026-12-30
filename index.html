@@ -195,11 +195,18 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "travel_repeat_phrases_v2";
+    const STORAGE_KEY = "travel_repeat_phrases_v3";
+    const LEGACY_STORAGE_KEY = "travel_repeat_phrases_v2";
     const RATE_KEY = "travel_repeat_rate_v1";
 
     const defaultPhrases = [
       { zh: "請問有英文菜單嗎？", en: "Do you have an English menu?" },
+      { zh: "請給我一個冰淇淋，我要開心果、覆盆莓和巧克力口味。", en: "Could I have an ice cream, please? I'd like pistachio, raspberry, and chocolate." },
+      { zh: "我要兩球冰淇淋，用杯子裝，謝謝。", en: "I'd like two scoops in a cup, please." },
+      { zh: "請問可以試吃一口這個口味嗎？", en: "Could I try a sample of this flavor, please?" },
+      { zh: "請給我一杯咖啡，去冰、少糖。", en: "Could I get a coffee with no ice and less sugar, please?" },
+      { zh: "請給我一杯冰拿鐵，少冰、無糖，換燕麥奶。", en: "Could I get an iced latte with light ice, no sugar, and oat milk, please?" },
+      { zh: "我要外帶，謝謝。", en: "I'd like this to go, please." },
       { zh: "請給我帳單。", en: "Check, please. / Could I have the bill, please?" },
       { zh: "這個可以試穿嗎？", en: "Can I try this on?" },
       { zh: "有小一點／大一點的尺寸嗎？", en: "Do you have this in a smaller / larger size?" },
@@ -235,12 +242,32 @@
     function loadPhrases() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [...defaultPhrases];
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [...defaultPhrases];
-        return parsed.filter(
-          (item) => item && typeof item.zh === "string" && typeof item.en === "string"
-        );
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(
+              (item) => item && typeof item.zh === "string" && typeof item.en === "string"
+            );
+          }
+        }
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyParsed)) {
+            const defaultZhSet = new Set(defaultPhrases.map((p) => p.zh));
+            const customPhrases = legacyParsed.filter(
+              (item) =>
+                item &&
+                typeof item.zh === "string" &&
+                typeof item.en === "string" &&
+                !defaultZhSet.has(item.zh)
+            );
+            if (customPhrases.length > 0) {
+              return [...defaultPhrases, ...customPhrases];
+            }
+          }
+        }
+        return [...defaultPhrases];
       } catch (err) {
         return [...defaultPhrases];
       }
@@ -330,12 +357,12 @@
     }
 
     function resetPhrases() {
-      if (!confirm("確定要恢復成預設十句嗎？自訂的常用句會被覆蓋。")) return;
+      if (!confirm("確定要恢復成預設常用句嗎？自訂的常用句會被覆蓋。")) return;
 
       phrases = [...defaultPhrases];
       if (savePhrases()) {
         renderPhrases();
-        document.getElementById("status").textContent = "已恢復預設十句常用句。";
+        document.getElementById("status").textContent = "已恢復預設常用句。";
       }
     }
 
