@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中翻英複誦五遍</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 20px;
+      background-color: #f4f6f9;
+      color: #333;
+    }
+    .card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    h2 { margin-top: 0; font-size: 1.4rem; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    button {
+      padding: 10px 16px;
+      font-size: 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+    #translateBtn { background-color: #2563eb; color: #fff; }
+    #translateBtn:hover { background-color: #1d4ed8; }
+    #speakBtn { background-color: #10b981; color: #fff; display: none; }
+    #speakBtn:hover { background-color: #059669; }
+    #status { margin-top: 12px; font-size: 14px; color: #666; }
+    ol { margin-top: 16px; padding-left: 20px; line-height: 1.8; font-size: 17px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>中翻英複誦五遍</h2>
+    <input type="text" id="zhInput" placeholder="請輸入一句中文，例如：今天天氣真好">
+    <div>
+      <button id="translateBtn" onclick="translateAndRepeat()">翻譯並複誦</button>
+      <button id="speakBtn" onclick="speakFiveTimes()">語音朗讀五遍</button>
+    </div>
+    <div id="status"></div>
+    <ol id="resultList"></ol>
+  </div>
+
+  <script>
+    let currentEnglish = "";
+
+    document.getElementById("zhInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") translateAndRepeat();
+    });
+
+    async function translateAndRepeat() {
+      const zhText = document.getElementById("zhInput").value.trim();
+      const statusEl = document.getElementById("status");
+      const resultList = document.getElementById("resultList");
+      const speakBtn = document.getElementById("speakBtn");
+
+      if (!zhText) {
+        statusEl.textContent = "請先輸入中文句子！";
+        return;
+      }
+
+      statusEl.textContent = "翻譯中...";
+      resultList.innerHTML = "";
+      speakBtn.style.display = "none";
+
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(zhText)}&langpair=zh-TW|en`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (data.responseStatus !== 200 || !data.responseData.translatedText) {
+          throw new Error(data.responseDetails || "翻譯失敗");
+        }
+
+        currentEnglish = data.responseData.translatedText;
+        statusEl.textContent = "翻譯完成：";
+
+        for (let i = 0; i < 5; i++) {
+          const li = document.createElement("li");
+          li.textContent = currentEnglish;
+          resultList.appendChild(li);
+        }
+
+        speakBtn.style.display = "inline-block";
+      } catch (error) {
+        statusEl.textContent = "翻譯失敗，請檢查網路連線或稍後再試。";
+      }
+    }
+
+    function speakFiveTimes() {
+      if (!currentEnglish || !("speechSynthesis" in window)) {
+        alert("您的瀏覽器不支援語音朗讀功能。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      for (let i = 0; i < 5; i++) {
+        const utterance = new SpeechSynthesisUtterance(currentEnglish);
+        utterance.lang = "en-US";
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+  </script>
+</body>
+</html>
